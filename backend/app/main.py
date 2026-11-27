@@ -77,15 +77,15 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
 
-# CORS Configuration: restricted to APP_URL in production
+# CORS Configuration: restricted to APP_URL (supports comma-separated list of origins)
+configured_origins = [o.strip().rstrip("/") for o in settings.APP_URL.split(",") if o.strip()]
 if settings.is_production:
-    origins = [settings.APP_URL]
+    origins = configured_origins
 else:
-    origins = [
-        settings.APP_URL,
+    origins = list(set(configured_origins + [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-    ]
+    ]))
 
 app.add_middleware(
     CORSMiddleware,

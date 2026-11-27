@@ -102,8 +102,10 @@ export const LiveSessionRoom: React.FC = () => {
         if (!isMounted) return;
 
         // Establish WebSocket connection
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${window.location.host}/api/v1/sessions/ws/${sessionId}?ticket=${ticketRes.ticket}`;
+        const wsBase = import.meta.env.VITE_WS_URL
+          ? import.meta.env.VITE_WS_URL.replace(/\/$/, '')
+          : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+        const wsUrl = `${wsBase}/api/v1/sessions/ws/${sessionId}?ticket=${ticketRes.ticket}`;
         const ws = new WebSocket(wsUrl);
 
         ws.onopen = () => {

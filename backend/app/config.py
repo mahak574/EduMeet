@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_MODEL: Optional[str] = None
 
+    COOKIE_SAMESITE: Optional[Literal["lax", "strict", "none"]] = None
+
     @property
     def is_production(self) -> bool:
         return self.APP_ENV == "production"
@@ -73,7 +75,9 @@ class Settings(BaseSettings):
 
     @property
     def cookie_samesite(self) -> Literal["lax", "strict", "none"]:
-        return "lax" if not self.is_production else "strict"
+        if self.COOKIE_SAMESITE:
+            return self.COOKIE_SAMESITE
+        return "lax" if not self.is_production else "none"
 
     @model_validator(mode="after")
     def validate_production_readiness(self) -> "Settings":
